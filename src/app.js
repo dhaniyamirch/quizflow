@@ -1,6 +1,7 @@
 // ============================================================================
 // SE INTERVIEW MONOGRAPH · VOL. I
 // 100% Pure Vanilla JavaScript (ES6+) Application Engine — Zero Frameworks
+// GitHub Pages Native ES Module Compatible (Works with or without Vite build)
 // ============================================================================
 
 import {
@@ -11,8 +12,7 @@ import {
   shuffleArray,
   addQuestionToTopic,
   addTopicToChapter
-} from './data/handbookData.ts';
-import rawCssText from './styles.css?inline';
+} from './data/handbookData.js';
 
 const ROMAN_NUMERALS = ['0', 'I', 'II', 'III', 'IV', 'V', 'VI'];
 
@@ -71,8 +71,27 @@ const state = {
   cmsStatus: null,
   cmsChapterId: 'ch0',
   cmsTopicId: '0.1',
-  cmsQType: 'mcq'
+  cmsQType: 'mcq',
+
+  // Resolved PDF URL (handles both Vite ./assets/... and raw GitHub Pages ./public/assets/...)
+  resolvedPdfUrl: './assets/aistudio/SE_Interview_Handbook_Vol1_Foundations_and_Languages_8b9ce2fc.pdf'
 };
+
+// Detect whether PDF is served at ./assets/... (Vite build/dev) or ./public/assets/... (raw GitHub branch)
+async function detectPdfAssetPath() {
+  const vitePath = './assets/aistudio/SE_Interview_Handbook_Vol1_Foundations_and_Languages_8b9ce2fc.pdf';
+  const rawGitHubPath = './public/assets/aistudio/SE_Interview_Handbook_Vol1_Foundations_and_Languages_8b9ce2fc.pdf';
+  try {
+    const res = await fetch(vitePath, { method: 'HEAD' });
+    if (res.ok && !(res.headers.get('content-type') || '').includes('text/html')) {
+      state.resolvedPdfUrl = vitePath;
+      return;
+    }
+  } catch {
+    // fallback check
+  }
+  state.resolvedPdfUrl = rawGitHubPath;
+}
 
 // HTML escaping helper for safe DOM rendering
 function esc(str) {
@@ -158,179 +177,179 @@ function renderFormulaPlateHtml(formula) {
   const fId = formula.id;
   if (!state.formulaUiState[fId]) {
     state.formulaUiState[fId] = {
-      baseAddr: 1000,
-      indexI: 3,
-      elemSize: 4,
-      bitValue: -5,
-      pushCount: 9,
+      nValue: 64,
+      bitInput: 16,
+      lowIdx: 1500000000,
+      highIdx: 1800000000,
+      recDepth: 4,
       hashKey: 'interview',
-      bucketCount: 8
+      bucketCount: 16
     };
   }
   const fs = state.formulaUiState[fId];
+
+  const varsHtml =
+    formula.variables && formula.variables.length > 0
+      ? `
+        <div class="sim-grid-4" style="margin-bottom:1rem">
+          ${formula.variables
+            .map(
+              (v) => `
+            <div class="sim-cell">
+              <code style="font-family:var(--font-mono);color:var(--accent);font-weight:600;font-size:0.8rem">${esc(
+                v.symbol
+              )}</code>
+              <div style="font-size:0.76rem;color:var(--text-secondary);margin-top:0.2rem">${esc(
+                v.meaning
+              )}</div>
+            </div>
+          `
+            )
+            .join('')}
+        </div>
+      `
+      : '';
+
   let interactiveHtml = '';
 
-  if (formula.interactiveType === 'ram-address') {
-    const targetAddr = fs.baseAddr + fs.indexI * fs.elemSize;
+  if (formula.interactiveType === 'big-o-curve') {
+    const n = Math.max(1, fs.nValue);
+    const logN = Math.round(Math.log2(n) * 10) / 10;
+    const nLogN = Math.round(n * Math.log2(n));
+    const nSq = n * n;
     interactiveHtml = `
       <div class="sim-grid-4">
         <div class="sim-cell">
-          <span class="muted-kicker">Base Address (B)</span>
+          <span class="muted-kicker">Input Scale n = ${n}</span>
+          <input type="range" min="2" max="256" value="${n}" style="width:100%;margin-top:0.55rem;accent-color:var(--accent)"
+            data-formula-input="${esc(fId)}" data-field="nValue" />
+        </div>
+        <div class="sim-cell highlight">
+          <span class="kicker-label">O(log₂ n) · Binary Search</span>
+          <div class="sim-val accent">${logN} ops</div>
+        </div>
+        <div class="sim-cell">
+          <span class="muted-kicker">O(n log₂ n) · Merge Sort</span>
+          <div class="sim-val">${nLogN.toLocaleString()} ops</div>
+        </div>
+        <div class="sim-cell">
+          <span class="muted-kicker">O(n²) · Nested Loop</span>
+          <div class="sim-val" style="color:var(--danger)">${nSq.toLocaleString()} ops</div>
+        </div>
+      </div>
+    `;
+  } else if (formula.interactiveType === 'bitwise-pow2') {
+    const x = Math.max(0, Math.floor(fs.bitInput));
+    const xMinus1 = x - 1;
+    const andResult = x & xMinus1;
+    const isPow2 = x > 0 && andResult === 0;
+    const binX = (x >>> 0).toString(2).padStart(8, '0');
+    const binXm1 = (xMinus1 >>> 0).toString(2).slice(-8).padStart(8, '0');
+    const binAnd = (andResult >>> 0).toString(2).padStart(8, '0');
+    interactiveHtml = `
+      <div class="sim-grid-4">
+        <div class="sim-cell">
+          <span class="muted-kicker">Test Integer (x)</span>
+          <input type="number" min="0" max="255" class="input-control" style="margin-top:0.35rem;font-family:var(--font-mono)"
+            data-formula-input="${esc(fId)}" data-field="bitInput" value="${x}" />
+        </div>
+        <div class="sim-cell">
+          <span class="muted-kicker">Binary x vs (x - 1)</span>
+          <div style="font-family:var(--font-mono);font-size:0.76rem;margin-top:0.25rem">
+            x &nbsp;&nbsp;&nbsp;&nbsp;= ${binX}<br/>
+            x - 1 = ${binXm1}
+          </div>
+        </div>
+        <div class="sim-cell">
+          <span class="muted-kicker">x &amp; (x - 1)</span>
+          <div class="sim-val">${binAnd} (${andResult})</div>
+        </div>
+        <div class="sim-cell highlight">
+          <span class="kicker-label">Power of Two Verdict</span>
+          <div class="sim-val accent">${isPow2 ? 'TRUE (Exact 2^k)' : 'FALSE'}</div>
+        </div>
+      </div>
+    `;
+  } else if (formula.interactiveType === 'midpoint-overflow') {
+    const low = Number(fs.lowIdx) || 0;
+    const high = Number(fs.highIdx) || 0;
+    const buggySum = (low + high) | 0; // 32-bit signed overflow simulation
+    const buggyMid = (buggySum / 2) | 0;
+    const safeMid = low + Math.floor((high - low) / 2);
+    interactiveHtml = `
+      <div class="sim-grid-4">
+        <div class="sim-cell">
+          <span class="muted-kicker">low Index</span>
           <input type="number" class="input-control" style="margin-top:0.35rem;font-family:var(--font-mono)"
-            data-formula-input="${esc(fId)}" data-field="baseAddr" value="${fs.baseAddr}" />
+            data-formula-input="${esc(fId)}" data-field="lowIdx" value="${low}" />
         </div>
         <div class="sim-cell">
-          <span class="muted-kicker">Element Index (i)</span>
-          <input type="number" min="0" max="32" class="input-control" style="margin-top:0.35rem;font-family:var(--font-mono)"
-            data-formula-input="${esc(fId)}" data-field="indexI" value="${fs.indexI}" />
+          <span class="muted-kicker">high Index</span>
+          <input type="number" class="input-control" style="margin-top:0.35rem;font-family:var(--font-mono)"
+            data-formula-input="${esc(fId)}" data-field="highIdx" value="${high}" />
         </div>
         <div class="sim-cell">
-          <span class="muted-kicker">Element Width (s)</span>
-          <select class="input-control" style="margin-top:0.35rem;font-family:var(--font-mono)"
-            data-formula-input="${esc(fId)}" data-field="elemSize">
-            <option value="1" ${fs.elemSize === 1 ? 'selected' : ''}>1 byte (char)</option>
-            <option value="2" ${fs.elemSize === 2 ? 'selected' : ''}>2 bytes (short)</option>
-            <option value="4" ${fs.elemSize === 4 ? 'selected' : ''}>4 bytes (int / float)</option>
-            <option value="8" ${fs.elemSize === 8 ? 'selected' : ''}>8 bytes (double / ptr)</option>
-          </select>
+          <span class="muted-kicker" style="color:var(--danger)">Buggy (low + high) / 2</span>
+          <div class="sim-val" style="color:var(--danger)">${buggyMid.toLocaleString()}</div>
         </div>
         <div class="sim-cell highlight">
-          <span class="kicker-label">Computed Address</span>
-          <div class="sim-val accent">${fs.baseAddr} + (${fs.indexI} × ${fs.elemSize}) = ${targetAddr}</div>
+          <span class="kicker-label">Safe low + (high - low)/2</span>
+          <div class="sim-val accent">${safeMid.toLocaleString()}</div>
         </div>
       </div>
     `;
-  } else if (formula.interactiveType === 'twos-complement') {
-    const unsignedVal = fs.bitValue >>> 0;
-    const rawBin = unsignedVal.toString(2).padStart(32, '0');
-    const formattedBin = rawBin.replace(/(.{8})/g, '$1 ').trim();
-    const invertedBin = (~fs.bitValue >>> 0).toString(2).padStart(32, '0').replace(/(.{8})/g, '$1 ').trim();
-    interactiveHtml = `
-      <div class="sim-grid-4">
-        <div class="sim-cell">
-          <span class="muted-kicker">Signed 32-Bit Int (x)</span>
-          <input type="number" min="-1024" max="1024" class="input-control" style="margin-top:0.35rem;font-family:var(--font-mono)"
-            data-formula-input="${esc(fId)}" data-field="bitValue" value="${fs.bitValue}" />
-          <div style="margin-top:0.4rem;font-family:var(--font-mono);font-size:0.68rem;color:var(--text-muted)">
-            Sign Bit: ${fs.bitValue < 0 ? '1 (Negative)' : '0 (Non-Negative)'}
-          </div>
-        </div>
-        <div class="sim-cell" style="grid-column: span 3;">
-          <div style="margin-bottom:0.55rem">
-            <span class="muted-kicker">32-Bit Two's Complement Binary Representation</span>
-            <div style="font-family:var(--font-mono);font-size:0.78rem;color:var(--accent);margin-top:0.2rem;word-break:break-all">${formattedBin}</div>
-          </div>
-          <div style="padding-top:0.55rem;border-top:1px solid var(--border-hairline)">
-            <span class="muted-kicker">Bitwise Inversion (~x) · (~x + 1 = ${-fs.bitValue})</span>
-            <div style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-secondary);margin-top:0.2rem;word-break:break-all">${invertedBin}</div>
-          </div>
-        </div>
-      </div>
-    `;
-  } else if (formula.interactiveType === 'amortised-vector') {
-    let cap = 1;
-    let copies = 0;
-    for (let i = 1; i <= fs.pushCount; i++) {
-      if (i > cap) {
-        copies += cap;
-        cap *= 2;
-      }
-    }
-    const avgCost = ((fs.pushCount + copies) / Math.max(1, fs.pushCount)).toFixed(2);
-    interactiveHtml = `
-      <div class="sim-grid-4">
-        <div class="sim-cell">
-          <span class="muted-kicker">push_back Count: ${fs.pushCount}</span>
-          <input type="range" min="1" max="32" value="${fs.pushCount}" style="width:100%;margin-top:0.55rem;accent-color:var(--accent)"
-            data-formula-input="${esc(fId)}" data-field="pushCount" />
-        </div>
-        <div class="sim-cell">
-          <span class="muted-kicker">Allocated Capacity</span>
-          <div class="sim-val">${cap} slots</div>
-        </div>
-        <div class="sim-cell">
-          <span class="muted-kicker">Cumulative Copies</span>
-          <div class="sim-val">${copies} copies</div>
-        </div>
-        <div class="sim-cell highlight">
-          <span class="kicker-label">Amortised Cost / Push</span>
-          <div class="sim-val accent">${avgCost} ops ≈ O(1)</div>
-        </div>
-      </div>
-    `;
-  } else if (formula.interactiveType === 'hash-bucket') {
+  } else if (formula.interactiveType === 'hashmap-buckets') {
     let h = 0;
     const str = String(fs.hashKey || '');
     for (let i = 0; i < str.length; i++) {
       h = (31 * h + str.charCodeAt(i)) | 0;
     }
     const absHash = Math.abs(h);
-    const bucketIdx = absHash % Math.max(1, fs.bucketCount);
+    const bucketIdx = absHash & (fs.bucketCount - 1);
     interactiveHtml = `
       <div class="sim-grid-4">
         <div class="sim-cell" style="grid-column: span 2;">
-          <span class="muted-kicker">String Key</span>
+          <span class="muted-kicker">Key Object</span>
           <input type="text" class="input-control" style="margin-top:0.35rem;font-family:var(--font-mono)"
             data-formula-input="${esc(fId)}" data-field="hashKey" value="${esc(fs.hashKey)}" />
         </div>
         <div class="sim-cell">
-          <span class="muted-kicker">Bucket Array Size (N)</span>
+          <span class="muted-kicker">Power-of-2 Table Size (n)</span>
           <select class="input-control" style="margin-top:0.35rem;font-family:var(--font-mono)"
             data-formula-input="${esc(fId)}" data-field="bucketCount">
-            <option value="4" ${fs.bucketCount === 4 ? 'selected' : ''}>4 buckets</option>
             <option value="8" ${fs.bucketCount === 8 ? 'selected' : ''}>8 buckets</option>
             <option value="16" ${fs.bucketCount === 16 ? 'selected' : ''}>16 buckets</option>
             <option value="32" ${fs.bucketCount === 32 ? 'selected' : ''}>32 buckets</option>
           </select>
         </div>
         <div class="sim-cell highlight">
-          <span class="kicker-label">Target Bucket Index</span>
-          <div class="sim-val accent">${absHash} mod ${fs.bucketCount} = [${bucketIdx}]</div>
+          <span class="kicker-label">index = hash &amp; (n - 1)</span>
+          <div class="sim-val accent">Bucket [${bucketIdx}]</div>
         </div>
       </div>
     `;
-  } else if (formula.interactiveType === 'memory-layout') {
+  } else if (formula.interactiveType === 'memory-layout' || formula.interactiveType === 'pointer-memory') {
     interactiveHtml = `
       <div class="memory-arch-bar">
         <div class="memory-segment">
           <span class="kicker-label">0x0000 · Code / Text</span>
-          <div style="font-weight:600;font-size:0.84rem;margin-top:0.25rem">Compiled Instructions</div>
-          <div style="font-size:0.75rem;color:var(--text-secondary);margin-top:0.15rem">Read-only machine code &amp; literals</div>
+          <div style="font-weight:600;font-size:0.84rem;margin-top:0.25rem">Compiled Machine Code</div>
+          <div style="font-size:0.75rem;color:var(--text-secondary);margin-top:0.15rem">Read-only instructions &amp; string literals</div>
         </div>
         <div class="memory-segment">
-          <span class="kicker-label">Static / Globals</span>
-          <div style="font-weight:600;font-size:0.84rem;margin-top:0.25rem">Fixed Lifetime Data</div>
-          <div style="font-size:0.75rem;color:var(--text-secondary);margin-top:0.15rem">Global &amp; static variables</div>
+          <span class="kicker-label">Data / BSS Segment</span>
+          <div style="font-weight:600;font-size:0.84rem;margin-top:0.25rem">Globals &amp; Statics</div>
+          <div style="font-size:0.75rem;color:var(--text-secondary);margin-top:0.15rem">Allocated for entire program lifetime</div>
         </div>
         <div class="memory-segment">
           <span class="kicker-label">Heap · Grows Up ↑</span>
-          <div style="font-weight:600;font-size:0.84rem;margin-top:0.25rem">Dynamic Allocation</div>
-          <div style="font-size:0.75rem;color:var(--text-secondary);margin-top:0.15rem">new / malloc · manual or GC</div>
+          <div style="font-weight:600;font-size:0.84rem;margin-top:0.25rem">Dynamic Objects</div>
+          <div style="font-size:0.75rem;color:var(--text-secondary);margin-top:0.15rem">new / malloc · smart pointers / GC</div>
         </div>
         <div class="memory-segment">
           <span class="kicker-label">Stack · Grows Down ↓</span>
           <div style="font-weight:600;font-size:0.84rem;margin-top:0.25rem">Call Frames (LIFO)</div>
-          <div style="font-size:0.75rem;color:var(--text-secondary);margin-top:0.15rem">Locals, params &amp; return addrs</div>
-        </div>
-      </div>
-    `;
-  } else if (formula.interactiveType === 'vtable-dispatch') {
-    interactiveHtml = `
-      <div class="sim-grid-4">
-        <div class="sim-cell">
-          <span class="kicker-label">Step 01 · Base Pointer</span>
-          <div style="font-family:var(--font-mono);font-size:0.78rem;margin-top:0.25rem">Shape* s = new Circle()</div>
-          <div style="font-size:0.75rem;color:var(--text-secondary);margin-top:0.15rem">Holds address of Circle instance on Heap</div>
-        </div>
-        <div class="sim-cell">
-          <span class="kicker-label">Step 02 · Hidden vptr</span>
-          <div style="font-family:var(--font-mono);font-size:0.78rem;margin-top:0.25rem">s-&gt;__vptr</div>
-          <div style="font-size:0.75rem;color:var(--text-secondary);margin-top:0.15rem">Points to Circle's static vtable</div>
-        </div>
-        <div class="sim-cell highlight" style="grid-column: span 2;">
-          <span class="kicker-label">Step 03 · Dynamic Dispatch Target</span>
-          <div style="font-family:var(--font-mono);font-size:0.82rem;color:var(--accent);font-weight:600;margin-top:0.25rem">vtable[0] → Circle::area()</div>
-          <div style="font-size:0.75rem;color:var(--text-secondary);margin-top:0.15rem">Invokes overridden Circle::area() at runtime</div>
+          <div style="font-size:0.75rem;color:var(--text-secondary);margin-top:0.15rem">Local vars, params &amp; return addresses</div>
         </div>
       </div>
     `;
@@ -349,6 +368,7 @@ function renderFormulaPlateHtml(formula) {
       </div>
       <div class="formula-plate-body">
         <p class="formula-desc">${esc(formula.explanation)}</p>
+        ${varsHtml}
         ${interactiveHtml}
       </div>
     </div>
@@ -366,6 +386,12 @@ function renderQuestionCardHtml(question, index, totalCount, seed, topicContextL
       : question.type === 'multi-select'
       ? 'Multi-Select Inquiry (Select All Correct)'
       : 'Fill-in-the-Blank Inquiry';
+
+  const codeContextHtml = question.codeContext
+    ? `<pre class="code-plate-pre" style="margin-bottom:1rem;background:var(--bg-code);border:1px solid var(--border-hairline)"><code>${esc(
+        question.codeContext
+      )}</code></pre>`
+    : '';
 
   let bodyHtml = '';
 
@@ -494,6 +520,7 @@ function renderQuestionCardHtml(question, index, totalCount, seed, topicContextL
         ${topicContextLabel ? `<span>${esc(topicContextLabel)}</span>` : ''}
       </div>
       <h4 class="inquiry-prompt">${esc(question.prompt)}</h4>
+      ${codeContextHtml}
       ${bodyHtml}
       ${controlsHtml}
     </div>
@@ -508,12 +535,14 @@ function renderTopicArticleHtml(topic) {
   const levelsText =
     topic.levels && topic.levels.length > 0 ? topic.levels.join(' / ') : topic.level;
 
-  const conceptHtml =
-    topic.conceptNotes && topic.conceptNotes.length > 0
-      ? `<div class="concept-paragraphs">
-          ${topic.conceptNotes.map((p) => `<p>${esc(p)}</p>`).join('')}
-        </div>`
-      : '';
+  const analogyHtml = topic.analogy
+    ? `
+      <div style="margin-bottom:1.5rem;padding:1rem 1.35rem;border:1px solid var(--border-hairline);background:var(--bg-elevated);font-size:0.88rem;color:var(--text-secondary)">
+        <strong style="font-family:var(--font-mono);font-size:0.68rem;text-transform:uppercase;letter-spacing:0.15em;color:var(--accent);margin-right:0.5rem">Mental Model:</strong>
+        ${esc(topic.analogy)}
+      </div>
+    `
+    : '';
 
   const formulasHtml =
     topic.formulas && topic.formulas.length > 0
@@ -526,12 +555,16 @@ function renderTopicArticleHtml(topic) {
           .map(
             (tbl) => `
           <div class="table-wrap">
-            <div style="margin-bottom:0.55rem">
-              <span class="muted-kicker">Comparative Specification</span>
-              <h3 style="font-family:var(--font-display);font-size:1.15rem;font-weight:500">${esc(
-                tbl.caption
-              )}</h3>
-            </div>
+            ${
+              tbl.title || tbl.caption
+                ? `<div style="margin-bottom:0.55rem">
+                    <span class="muted-kicker">Comparative Specification</span>
+                    <h3 style="font-family:var(--font-display);font-size:1.15rem;font-weight:500">${esc(
+                      tbl.title || tbl.caption
+                    )}</h3>
+                  </div>`
+                : ''
+            }
             <table class="monograph-table">
               <thead>
                 <tr>
@@ -556,38 +589,55 @@ function renderTopicArticleHtml(topic) {
           .join('')
       : '';
 
+  const rawCodeItems = topic.codeSnapshots || topic.codeBlocks || [];
   const codeHtml =
-    topic.codeBlocks && topic.codeBlocks.length > 0
-      ? topic.codeBlocks
-          .map(
-            (cb) => `
-          <div class="code-plate">
-            <div class="code-plate-header">
-              <div>
-                <span style="color:var(--accent);text-transform:uppercase;letter-spacing:0.15em;margin-right:0.75rem">${esc(
-                  cb.language
-                )}</span>
-                <span style="color:#E2ECE6">${esc(cb.title)}</span>
+    rawCodeItems.length > 0
+      ? rawCodeItems
+          .map((cb, idx) => {
+            const cbId = cb.id || `${topic.id}-code-${idx}`;
+            const cbTitle = cb.label || cb.title || 'Code Implementation';
+            const cbNote = cb.output || cb.ComplexityNote || '';
+            return `
+              <div class="code-plate">
+                <div class="code-plate-header">
+                  <div>
+                    <span style="color:var(--accent);text-transform:uppercase;letter-spacing:0.15em;margin-right:0.75rem">${esc(
+                      cb.language
+                    )}</span>
+                    <span style="color:#E2ECE6">${esc(cbTitle)}</span>
+                  </div>
+                  <button type="button" class="filter-chip" style="background:#0C1610;color:#A7F3D0;border-color:#1D3528"
+                    data-copy-code="${esc(cbId)}">
+                    Copy Reference
+                  </button>
+                </div>
+                <pre class="code-plate-pre" id="code-block-${esc(cbId)}"><code>${esc(
+              cb.code
+            )}</code></pre>
+                ${
+                  cbNote
+                    ? `<div class="code-plate-note">
+                        <strong style="color:var(--accent);font-family:var(--font-mono);text-transform:uppercase;font-size:0.68rem;letter-spacing:0.12em">Output / Invariant: </strong>
+                        ${esc(cbNote)}
+                      </div>`
+                    : ''
+                }
               </div>
-              <button type="button" class="filter-chip" style="background:#0C1610;color:#A7F3D0;border-color:#1D3528"
-                data-copy-code="${esc(cb.id)}">
-                Copy Reference
-              </button>
-            </div>
-            <pre class="code-plate-pre" id="code-block-${esc(cb.id)}"><code>${esc(cb.code)}</code></pre>
-            ${
-              cb.ComplexityNote
-                ? `<div class="code-plate-note">
-                    <strong style="color:var(--accent);font-family:var(--font-mono);text-transform:uppercase;font-size:0.68rem;letter-spacing:0.12em">Complexity &amp; Memory Note: </strong>
-                    ${esc(cb.ComplexityNote)}
-                  </div>`
-                : ''
-            }
-          </div>
-        `
-          )
+            `;
+          })
           .join('')
       : '';
+
+  const deepDiveHtml = topic.deepDive
+    ? `
+      <div style="margin:1.75rem 0;padding:1.35rem 1.5rem;border:1px solid var(--border-hairline);background:var(--bg-surface)">
+        <span class="kicker-label">Architectural Deep Dive · ${esc(topic.deepDive.title)}</span>
+        <p style="font-size:0.88rem;color:var(--text-secondary);margin-top:0.45rem;line-height:1.7">
+          ${esc(topic.deepDive.content)}
+        </p>
+      </div>
+    `
+    : '';
 
   const pitfallsCol =
     topic.commonMistakes && topic.commonMistakes.length > 0
@@ -647,7 +697,10 @@ function renderTopicArticleHtml(topic) {
             ${topic.interviewCorner
               .map((qa, idx) => {
                 const qaKey = `${topic.id}-${idx}`;
-                const isOpen = state.openOralQa[qaKey] !== undefined ? state.openOralQa[qaKey] : idx === 0;
+                const isOpen =
+                  state.openOralQa[qaKey] !== undefined ? state.openOralQa[qaKey] : idx === 0;
+                const qText = qa.question || qa.q || '';
+                const aText = qa.answer || qa.a || '';
                 return `
                   <div style="border-bottom:1px solid var(--border-hairline)">
                     <button type="button" data-toggle-qa="${esc(qaKey)}"
@@ -656,16 +709,16 @@ function renderTopicArticleHtml(topic) {
                         <span style="font-family:var(--font-mono);font-size:0.74rem;color:var(--accent);margin-right:0.6rem">Q${
                           idx + 1
                         }.</span>
-                        ${esc(qa.q)}
+                        ${esc(qText)}
                       </span>
-                      <span style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-muted)">${
-                        isOpen ? '−' : '+'
-                      }</span>
+                      <span style="font-family:var(--font-mono);font-size:0.72rem;color:var(--text-muted);white-space:nowrap">
+                        ${qa.level ? `${esc(qa.level)} · ` : ''}${isOpen ? '−' : '+'}
+                      </span>
                     </button>
                     ${
                       isOpen
                         ? `<div style="padding:0 0.5rem 1rem 2.1rem;font-size:0.86rem;color:var(--text-secondary);line-height:1.65">
-                            ${esc(qa.a)}
+                            ${esc(aText)}
                           </div>`
                         : ''
                     }
@@ -733,10 +786,11 @@ function renderTopicArticleHtml(topic) {
         <p class="quick-synthesis-text">${esc(topic.quickAnswer)}</p>
       </div>
 
-      ${conceptHtml}
+      ${analogyHtml}
       ${formulasHtml}
       ${tablesHtml}
       ${codeHtml}
+      ${deepDiveHtml}
       ${invariantsHtml}
       ${oralQaHtml}
       ${checksHtml}
@@ -1407,12 +1461,12 @@ function renderJsonStudioView() {
     <div class="centered-stage">
       <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1.25rem;padding-bottom:1.5rem;margin-bottom:1.5rem;border-bottom:1px solid var(--border-hairline)">
         <div>
-          <span class="kicker-label">Pure HTML5 / CSS3 / Vanilla JS Engine · Extensible JSON Schema</span>
+          <span class="kicker-label">GitHub Pages Ready · Pure HTML5 / CSS3 / Vanilla JS Engine</span>
           <h1 style="font-family:var(--font-display);font-size:2.2rem;font-weight:500;margin-top:0.2rem">
             Monograph JSON &amp; Pure HTML Studio
           </h1>
           <p style="font-size:0.88rem;color:var(--text-secondary);max-width:62ch;margin-top:0.35rem">
-            This entire application runs on pure HTML, handcrafted CSS, and Vanilla ES6 JavaScript. Add new PDF topics or quiz cards below, export raw JSON, or download a single self-contained HTML file.
+            All modules use browser-native relative ES6 imports (<code>./src/app.js</code>) so you can deploy directly to GitHub Pages from your repository branch or download a single self-contained HTML file below.
           </p>
         </div>
 
@@ -1468,6 +1522,7 @@ function renderJsonStudioView() {
 // VIEW 5: ORIGINAL PDF VIEWER RENDERER
 // ============================================================================
 function renderPdfViewerView() {
+  const pdfUrl = state.resolvedPdfUrl || state.dataset.pdfAssetUrl;
   return `
     <div class="centered-stage" style="max-width:1180px">
       <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:1rem;padding-bottom:1.25rem;margin-bottom:1.25rem;border-bottom:1px solid var(--border-hairline)">
@@ -1477,13 +1532,13 @@ function renderPdfViewerView() {
             Original Reference Facsimile — Volume I
           </h1>
         </div>
-        <a href="${esc(state.dataset.pdfAssetUrl)}" target="_blank" rel="noopener noreferrer" class="btn-primary">
+        <a href="${esc(pdfUrl)}" target="_blank" rel="noopener noreferrer" class="btn-primary">
           Open Fullscreen PDF ↗
         </a>
       </div>
       <div style="border:1px solid var(--border-hairline);background:#000;height:78vh">
         <iframe src="${esc(
-          state.dataset.pdfAssetUrl
+          pdfUrl
         )}" title="SE Interview Prep Handbook Vol 1 PDF" style="width:100%;height:100%;border:0"></iframe>
       </div>
     </div>
@@ -1493,7 +1548,26 @@ function renderPdfViewerView() {
 // ============================================================================
 // STANDALONE PURE HTML+CSS+JS SINGLE-FILE EXPORTER
 // ============================================================================
-function downloadStandaloneHtmlBundle() {
+async function downloadStandaloneHtmlBundle() {
+  let cssText = '';
+  try {
+    const res = await fetch('./src/styles.css');
+    if (res.ok) {
+      cssText = await res.text();
+    }
+  } catch {
+    // Fallback: extract rules from active document.styleSheets
+    for (const sheet of Array.from(document.styleSheets)) {
+      try {
+        for (const rule of Array.from(sheet.cssRules || [])) {
+          cssText += rule.cssText + '\n';
+        }
+      } catch {
+        // ignore cross-origin font stylesheets
+      }
+    }
+  }
+
   const serializedDataset = JSON.stringify(state.dataset);
   const standaloneHtml = `<!doctype html>
 <html lang="en" class="dark">
@@ -1502,7 +1576,7 @@ function downloadStandaloneHtmlBundle() {
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SE Interview Prep Handbook — Pure HTML/CSS/JS Standalone Edition</title>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <style>${rawCssText}</style>
+  <style>${cssText}</style>
 </head>
 <body>
   <header class="topbar">
@@ -1643,7 +1717,6 @@ function bindDynamicInputs() {
       const val = field === 'hashKey' ? e.target.value : Number(e.target.value);
       state.formulaUiState[fId][field] = val;
 
-      // Re-render only that formula plate in place for smooth slider dragging
       const allFormulas = state.dataset.chapters.flatMap((c) =>
         c.topics.flatMap((t) => t.formulas || [])
       );
@@ -1963,7 +2036,6 @@ function initGlobalEvents() {
     const target = e.target.closest('button, a');
     if (!target) return;
 
-    // 1. Select Chapter in Sidebar
     if (target.hasAttribute('data-select-chapter')) {
       state.activeChapterId = target.getAttribute('data-select-chapter');
       scrollToTopInstant();
@@ -1971,7 +2043,6 @@ function initGlobalEvents() {
       return;
     }
 
-    // 2. Next/Prev Chapter Footer Buttons
     if (target.hasAttribute('data-nav-chapter')) {
       const targetNum = Number(target.getAttribute('data-nav-chapter'));
       const found = state.dataset.chapters.find((c) => c.number === targetNum);
@@ -1983,14 +2054,12 @@ function initGlobalEvents() {
       return;
     }
 
-    // 3. Study Path Filter Chips
     if (target.hasAttribute('data-path-filter')) {
       state.studyPathFilter = target.getAttribute('data-path-filter');
       renderApp();
       return;
     }
 
-    // 4. Reset Study Filters
     if (target.hasAttribute('data-reset-study-filters')) {
       state.searchQuery = '';
       state.studyPathFilter = 'all';
@@ -1998,7 +2067,6 @@ function initGlobalEvents() {
       return;
     }
 
-    // 5. Toggle Topic Completed
     if (target.hasAttribute('data-toggle-complete')) {
       const tId = target.getAttribute('data-toggle-complete');
       state.completedTopics[tId] = !state.completedTopics[tId];
@@ -2014,7 +2082,6 @@ function initGlobalEvents() {
       return;
     }
 
-    // 6. Toggle Oral Examination Q&A
     if (target.hasAttribute('data-toggle-qa')) {
       const qaKey = target.getAttribute('data-toggle-qa');
       const currentOpen =
@@ -2026,7 +2093,6 @@ function initGlobalEvents() {
       return;
     }
 
-    // 7. Copy Code Block
     if (target.hasAttribute('data-copy-code')) {
       const cbId = target.getAttribute('data-copy-code');
       const pre = document.getElementById(`code-block-${cbId}`);
@@ -2040,7 +2106,6 @@ function initGlobalEvents() {
       return;
     }
 
-    // 8. Start Chapter Quiz Button
     if (target.hasAttribute('data-start-chapter-quiz')) {
       state.quizChapterFilter = target.getAttribute('data-start-chapter-quiz');
       state.activeView = 'practice';
@@ -2050,7 +2115,6 @@ function initGlobalEvents() {
       return;
     }
 
-    // 9. Switch View Shortcut
     if (target.hasAttribute('data-switch-view')) {
       state.activeView = target.getAttribute('data-switch-view');
       scrollToTopInstant();
@@ -2058,7 +2122,6 @@ function initGlobalEvents() {
       return;
     }
 
-    // 10. Open CMS for Specific Topic
     if (target.hasAttribute('data-open-cms-topic')) {
       state.cmsChapterId = state.activeChapterId;
       state.cmsTopicId = target.getAttribute('data-open-cms-topic');
@@ -2069,7 +2132,6 @@ function initGlobalEvents() {
       return;
     }
 
-    // 11. Question Option Click (MCQ / Multi-Select)
     if (target.hasAttribute('data-q-option')) {
       const key = target.getAttribute('data-q-option');
       const qType = target.getAttribute('data-q-type');
@@ -2090,7 +2152,6 @@ function initGlobalEvents() {
       return;
     }
 
-    // 12. Word Bank Token Click (Fill-Blank)
     if (target.hasAttribute('data-q-wordbank')) {
       const key = target.getAttribute('data-q-wordbank');
       const word = target.getAttribute('data-word');
@@ -2101,7 +2162,6 @@ function initGlobalEvents() {
       return;
     }
 
-    // 13. Verify Question Response
     if (target.hasAttribute('data-q-verify')) {
       const key = target.getAttribute('data-q-verify');
       const qId = target.getAttribute('data-q-id');
@@ -2141,7 +2201,6 @@ function initGlobalEvents() {
       return;
     }
 
-    // 14. Retry Question Card
     if (target.hasAttribute('data-q-reset')) {
       const key = target.getAttribute('data-q-reset');
       const qs = state.questionUiState[key];
@@ -2155,7 +2214,6 @@ function initGlobalEvents() {
       return;
     }
 
-    // 15. Practice Arena Prev / Next / Reshuffle / Reset
     if (target.hasAttribute('data-quiz-prev')) {
       state.currentQuizIdx = Math.max(0, state.currentQuizIdx - 1);
       renderApp();
@@ -2200,7 +2258,6 @@ function initGlobalEvents() {
       return;
     }
 
-    // 16. CMS Tabs & Status Dismiss
     if (target.hasAttribute('data-cms-tab')) {
       state.cmsTab = target.getAttribute('data-cms-tab');
       renderApp();
@@ -2220,3 +2277,4 @@ rebuildShuffledQuiz();
 initGlobalEvents();
 scrollToTopInstant();
 renderApp();
+detectPdfAssetPath();
