@@ -1,0 +1,1031 @@
+/* ==========================================================================
+   SE INTERVIEW MONOGRAPH · VOL. I
+   Pure Handcrafted CSS · Pitch-Black Obsidian & Luxury Emerald Green Edition
+   ========================================================================== */
+
+:root {
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+
+  /* Archival Botanical Ivory (Light Mode) */
+  --bg-canvas: #F7F9F7;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #EEF3EF;
+  --bg-sidebar: #F1F5F2;
+  --bg-code: #050806;
+  --text-primary: #101713;
+  --text-secondary: #45524A;
+  --text-muted: #728077;
+  --border-hairline: #D8E2DC;
+  --border-strong: #B8C7BE;
+
+  /* Luxury Emerald Green Accents */
+  --accent: #047857;
+  --accent-hover: #065F46;
+  --accent-bright: #059669;
+  --accent-contrast: #FFFFFF;
+  --accent-subtle: rgba(4, 120, 87, 0.07);
+  --accent-border: rgba(4, 120, 87, 0.38);
+
+  /* Semantic Status */
+  --danger: #DC2626;
+  --danger-subtle: rgba(220, 38, 38, 0.07);
+  --danger-border: rgba(220, 38, 38, 0.38);
+  --watermark: #E1E9E3;
+}
+
+html.dark {
+  /* True Pitch-Black Obsidian (Dark Mode) */
+  --bg-canvas: #000000;
+  --bg-surface: #050806;
+  --bg-elevated: #0A0F0C;
+  --bg-sidebar: #030504;
+  --bg-code: #020403;
+  --text-primary: #EEF6F1;
+  --text-secondary: #98ABA0;
+  --text-muted: #5B6D63;
+  --border-hairline: #15221A;
+  --border-strong: #21362A;
+
+  /* Luminous Emerald Jade Accents */
+  --accent: #10B981;
+  --accent-hover: #34D399;
+  --accent-bright: #34D399;
+  --accent-contrast: #000000;
+  --accent-subtle: rgba(16, 185, 129, 0.09);
+  --accent-border: rgba(16, 185, 129, 0.42);
+
+  /* Semantic Status */
+  --danger: #F87171;
+  --danger-subtle: rgba(248, 113, 113, 0.09);
+  --danger-border: rgba(248, 113, 113, 0.4);
+  --watermark: #0F1A14;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  min-height: 100vh;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  color: inherit;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+}
+
+/* ==========================================================================
+   1. STRICT 3-ZONE ARCHITECTURAL TOP BAR
+   ========================================================================== */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: 0.95rem 2.25rem;
+  background-color: var(--bg-canvas);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.topbar-brand {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.topbar-brand span {
+  color: var(--accent);
+}
+
+.topbar-nav {
+  display: flex;
+  align-items: center;
+  gap: 1.75rem;
+  overflow-x: auto;
+}
+
+.nav-link {
+  background: none;
+  border: none;
+  padding: 0.3rem 0;
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--text-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.nav-link:hover {
+  color: var(--text-primary);
+}
+
+.nav-link.active {
+  color: var(--accent);
+  font-weight: 600;
+  border-bottom-color: var(--accent);
+}
+
+.theme-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.9rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-weight: 600;
+  border: 1px solid var(--accent-border);
+  background-color: var(--accent-subtle);
+  color: var(--accent);
+  border-radius: 2px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.theme-btn:hover {
+  background-color: var(--accent);
+  color: var(--accent-contrast);
+}
+
+/* ==========================================================================
+   2. MAIN SHELL & STUDY GUIDE 2-COLUMN FOLIO LAYOUT
+   ========================================================================== */
+.app-shell {
+  min-height: calc(100vh - 115px);
+  display: flex;
+  flex-direction: column;
+}
+
+.study-grid {
+  display: grid;
+  grid-template-columns: 310px 1fr;
+  max-width: 1480px;
+  width: 100%;
+  margin: 0 auto;
+  flex: 1;
+}
+
+@media (max-width: 1024px) {
+  .study-grid {
+    grid-template-columns: 1fr;
+  }
+  .topbar {
+    padding: 0.85rem 1.25rem;
+    gap: 1rem;
+  }
+}
+
+/* Left Architectural Sidebar */
+.folio-sidebar {
+  background-color: var(--bg-sidebar);
+  border-right: 1px solid var(--border-hairline);
+  padding: 1.5rem 1.35rem;
+  position: sticky;
+  top: 59px;
+  height: calc(100vh - 59px);
+  overflow-y: auto;
+}
+
+@media (max-width: 1024px) {
+  .folio-sidebar {
+    position: static;
+    height: auto;
+    border-right: none;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+}
+
+.kicker-label {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.19em;
+  color: var(--accent);
+  display: block;
+}
+
+.muted-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.17em;
+  color: var(--text-muted);
+  display: block;
+}
+
+.ledger-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-top: 0.85rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--border-hairline);
+  font-family: var(--font-mono);
+}
+
+.ledger-stat-val {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-top: 0.15rem;
+}
+
+.ledger-stat-val.accent {
+  color: var(--accent);
+}
+
+.sidebar-block {
+  margin-bottom: 1.35rem;
+  padding-bottom: 1.35rem;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.input-control {
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  font-size: 0.8rem;
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-hairline);
+  border-radius: 2px;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.input-control:focus {
+  border-color: var(--accent);
+}
+
+.filter-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.55rem;
+}
+
+.filter-chip {
+  padding: 0.28rem 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  border: 1px solid var(--border-hairline);
+  background-color: var(--bg-surface);
+  color: var(--text-secondary);
+  border-radius: 2px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.filter-chip:hover {
+  border-color: var(--accent);
+  color: var(--text-primary);
+}
+
+.filter-chip.active {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+  font-weight: 600;
+}
+
+/* Chapter Accordion List */
+.chapter-list {
+  border-top: 1px solid var(--border-hairline);
+  margin-top: 0.5rem;
+}
+
+.chapter-item {
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.chapter-btn {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.75rem 0.35rem;
+  background: none;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  color: var(--text-secondary);
+  transition: color 0.15s ease;
+}
+
+.chapter-btn:hover {
+  color: var(--text-primary);
+}
+
+.chapter-btn.active {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.chapter-roman {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--accent);
+  min-width: 1.6rem;
+  display: inline-block;
+}
+
+.chapter-name {
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chapter-count {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+
+.topic-jump-list {
+  padding: 0.15rem 0.25rem 0.75rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.topic-jump-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.35rem 0.5rem;
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+  border-radius: 2px;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.topic-jump-link:hover {
+  background-color: var(--bg-elevated);
+  color: var(--text-primary);
+}
+
+.topic-jump-num {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  margin-right: 0.4rem;
+}
+
+.topic-done-mark {
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   3. MONOGRAPH READING STAGE & CHAPTER MASTHEAD
+   ========================================================================== */
+.monograph-stage {
+  padding: 2.75rem 4rem;
+  max-width: 1120px;
+}
+
+@media (max-width: 768px) {
+  .monograph-stage {
+    padding: 1.75rem 1.25rem;
+  }
+}
+
+.chapter-masthead {
+  padding-bottom: 2.5rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border-hairline);
+  position: relative;
+}
+
+.masthead-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.masthead-title-grid {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2rem;
+  align-items: end;
+}
+
+.masthead-h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 3.6vw, 3.15rem);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+  margin-bottom: 0.85rem;
+}
+
+.masthead-subtitle {
+  font-size: 1rem;
+  color: var(--text-secondary);
+  max-width: 65ch;
+  line-height: 1.65;
+}
+
+.masthead-folio-num {
+  font-family: var(--font-display);
+  font-size: 4.5rem;
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--watermark);
+  user-select: none;
+}
+
+@media (max-width: 768px) {
+  .masthead-folio-num {
+    display: none;
+  }
+}
+
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1.75rem;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1.15rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  background-color: var(--accent);
+  color: var(--accent-contrast);
+  border: 1px solid var(--accent);
+  border-radius: 2px;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.btn-primary:hover {
+  background-color: var(--accent-hover);
+}
+
+.btn-primary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1.1rem;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-hairline);
+  border-radius: 2px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+}
+
+.btn-outline:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.btn-outline:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* ==========================================================================
+   4. TOPIC MONOGRAPH ARTICLE
+   ========================================================================== */
+.topic-article {
+  padding: 2.75rem 0;
+  border-bottom: 1px solid var(--border-hairline);
+  scroll-margin-top: 5rem;
+}
+
+.topic-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.topic-meta-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--text-muted);
+  margin-bottom: 0.5rem;
+}
+
+.topic-meta-line .sec-id {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.topic-meta-line .must-know {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.topic-h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.45rem, 2.2vw, 1.9rem);
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--text-primary);
+}
+
+.quick-synthesis-plate {
+  position: relative;
+  padding: 1.35rem 1.6rem;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  margin-bottom: 1.75rem;
+}
+
+.quick-synthesis-plate::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background-color: var(--accent);
+}
+
+.quick-synthesis-text {
+  font-size: 0.96rem;
+  color: var(--text-primary);
+  line-height: 1.7;
+  margin-top: 0.4rem;
+}
+
+.concept-paragraphs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  margin-bottom: 1.75rem;
+  color: var(--text-secondary);
+  font-size: 0.94rem;
+  max-width: 74ch;
+}
+
+/* ==========================================================================
+   5. INTERACTIVE FORMULA & MEMORY SPECIFICATION PLATES
+   ========================================================================== */
+.formula-plate {
+  margin: 1.75rem 0;
+  border: 1px solid var(--border-hairline);
+  background-color: var(--bg-surface);
+}
+
+.formula-plate-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.8rem 1.35rem;
+  background-color: var(--bg-elevated);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.formula-expr-badge {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  padding: 0.25rem 0.65rem;
+  border: 1px solid var(--accent-border);
+  background-color: var(--accent-subtle);
+  color: var(--accent);
+}
+
+.formula-plate-body {
+  padding: 1.35rem;
+}
+
+.formula-desc {
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+  margin-bottom: 1.15rem;
+}
+
+.sim-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 0.75rem;
+}
+
+.sim-cell {
+  padding: 0.85rem;
+  border: 1px solid var(--border-hairline);
+  background-color: var(--bg-canvas);
+}
+
+.sim-cell.highlight {
+  border-color: var(--accent-border);
+  background-color: var(--accent-subtle);
+}
+
+.sim-val {
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-top: 0.25rem;
+}
+
+.sim-val.accent {
+  color: var(--accent);
+}
+
+.memory-arch-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border: 1px solid var(--border-hairline);
+}
+
+@media (max-width: 640px) {
+  .memory-arch-bar {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.memory-segment {
+  padding: 0.85rem;
+  border-right: 1px solid var(--border-hairline);
+  background-color: var(--bg-canvas);
+}
+
+.memory-segment:last-child {
+  border-right: none;
+}
+
+/* ==========================================================================
+   6. EDITORIAL TABLES & CODE PLATES
+   ========================================================================== */
+.table-wrap {
+  margin: 1.85rem 0;
+  overflow-x: auto;
+}
+
+.monograph-table {
+  width: 100%;
+  border-collapse: collapse;
+  border-top: 1px solid var(--border-strong);
+  border-bottom: 1px solid var(--border-strong);
+  font-size: 0.83rem;
+}
+
+.monograph-table th {
+  text-align: left;
+  padding: 0.75rem 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--text-secondary);
+  background-color: var(--bg-elevated);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.monograph-table td {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border-hairline);
+  color: var(--text-secondary);
+  vertical-align: top;
+}
+
+.monograph-table td:first-child {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.code-plate {
+  margin: 1.75rem 0;
+  border: 1px solid var(--border-hairline);
+  background-color: var(--bg-code);
+  color: #E2ECE6;
+}
+
+.code-plate-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.65rem 1.15rem;
+  border-bottom: 1px solid #16241C;
+  background-color: #070C09;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+}
+
+.code-plate-pre {
+  padding: 1.15rem 1.25rem;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.79rem;
+  line-height: 1.65;
+  color: #D7E8DF;
+}
+
+.code-plate-note {
+  padding: 0.65rem 1.15rem;
+  border-top: 1px solid #16241C;
+  background-color: #070C09;
+  font-size: 0.76rem;
+  color: #8CA698;
+}
+
+/* ==========================================================================
+   7. CANONICAL INVARIANTS & PITFALLS SPLIT GRID
+   ========================================================================== */
+.invariants-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid var(--border-hairline);
+  background-color: var(--bg-surface);
+  margin: 1.85rem 0;
+}
+
+@media (max-width: 768px) {
+  .invariants-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.invariants-col {
+  padding: 1.35rem 1.5rem;
+}
+
+.invariants-col + .invariants-col {
+  border-left: 1px solid var(--border-hairline);
+}
+
+@media (max-width: 768px) {
+  .invariants-col + .invariants-col {
+    border-left: none;
+    border-top: 1px solid var(--border-hairline);
+  }
+}
+
+.invariant-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin-top: 0.75rem;
+  font-size: 0.84rem;
+}
+
+.invariant-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+}
+
+.invariant-num {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--accent);
+  margin-top: 0.1rem;
+}
+
+/* ==========================================================================
+   8. PRACTICE QUESTION CARDS (MCQ, MULTI-SELECT, FILL-BLANK)
+   ========================================================================== */
+.inquiry-card {
+  border: 1px solid var(--border-hairline);
+  background-color: var(--bg-surface);
+  padding: 1.65rem 1.85rem;
+  margin-bottom: 1.25rem;
+}
+
+.inquiry-meta-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.85rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--border-hairline);
+  font-family: var(--font-mono);
+  font-size: 0.69rem;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--text-muted);
+}
+
+.inquiry-prompt {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--text-primary);
+  margin-bottom: 1.25rem;
+}
+
+.options-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.option-btn {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+  padding: 0.85rem 1.1rem;
+  text-align: left;
+  background-color: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  border-radius: 2px;
+  cursor: pointer;
+  font-size: 0.88rem;
+  color: var(--text-primary);
+  transition: all 0.15s ease;
+}
+
+.option-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.option-btn.selected {
+  border-color: var(--accent);
+  background-color: var(--accent-subtle);
+}
+
+.option-btn.correct {
+  border-color: var(--accent);
+  background-color: var(--accent-subtle);
+}
+
+.option-btn.wrong {
+  border-color: var(--danger);
+  background-color: var(--danger-subtle);
+}
+
+.option-letter {
+  width: 1.55rem;
+  height: 1.55rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  border: 1px solid var(--border-strong);
+  color: var(--text-secondary);
+  flex-shrink: 0;
+  margin-top: 0.05rem;
+}
+
+.option-btn.selected .option-letter,
+.option-btn.correct .option-letter {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+  font-weight: 700;
+}
+
+.option-btn.wrong .option-letter {
+  background-color: var(--danger);
+  border-color: var(--danger);
+  color: #FFFFFF;
+  font-weight: 700;
+}
+
+.explanation-box {
+  margin-top: 1.1rem;
+  padding: 1rem 1.2rem;
+  border: 1px solid var(--accent-border);
+  background-color: var(--accent-subtle);
+  font-size: 0.84rem;
+}
+
+.explanation-box.wrong {
+  border-color: var(--danger-border);
+  background-color: var(--danger-subtle);
+}
+
+/* Centered Containers for Practice Arena, Revision Atlas & JSON Studio */
+.centered-stage {
+  max-width: 1020px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem;
+}
+
+.controls-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  padding-top: 1.25rem;
+  margin-top: 1.25rem;
+  border-top: 1px solid var(--border-hairline);
+}
+
+@media (max-width: 768px) {
+  .controls-grid-4 {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .controls-grid-4 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.colophon-footer {
+  border-top: 1px solid var(--border-hairline);
+  background-color: var(--bg-canvas);
+  padding: 1.5rem 2.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--text-muted);
+}
+
+.colophon-inner {
+  max-width: 1480px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}

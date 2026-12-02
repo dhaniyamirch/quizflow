@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SE Interview Prep Handbook — Vol 1: Foundations &amp; Languages</title>
+    <meta
+      name="description"
+      content="Pure HTML, CSS, and Vanilla JavaScript interactive Software Engineering Interview Preparation Monograph (Volume 1: Foundations &amp; Languages) with pitch-black dark mode, emerald green accents, interactive formula simulations, randomized MCQ/Multi-Select/Fill-in-the-Blank quizzes, and extensible JSON Content Studio."
+    />
+    <meta property="og:title" content="SE Interview Prep Handbook — Vol 1: Foundations &amp; Languages" />
+    <meta
+      property="og:description"
+      content="Pure HTML, CSS, and Vanilla JS Software Engineering Interview Monograph with randomized quizzes, formula plates, and extensible JSON content."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <!-- Strict 3-Zone Architectural Top Bar -->
+    <header class="topbar">
+      <!-- Zone 1: Brand Wordmark -->
+      <a href="#study" id="brand-link" class="topbar-brand">
+        SE Interview Monograph <span>· Vol. I</span>
+      </a>
+
+      <!-- Zone 2: Concise Single-Line Navigation Links -->
+      <nav class="topbar-nav" id="main-nav">
+        <button type="button" class="nav-link active" data-view="study">Study Guide</button>
+        <button type="button" class="nav-link" data-view="practice">Practice Arena</button>
+        <button type="button" class="nav-link" data-view="revision">30s Revision</button>
+        <button type="button" class="nav-link" data-view="json-cms">JSON &amp; HTML Studio</button>
+        <button type="button" class="nav-link" data-view="pdf-viewer">Original PDF</button>
+      </nav>
+
+      <!-- Zone 3: Primary Theme Toggle Action -->
+      <div>
+        <button type="button" id="theme-toggle-btn" class="theme-btn">
+          <span id="theme-toggle-label">Ivory Edition</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Dynamic Application Container (Pure Vanilla JS DOM Engine) -->
+    <div id="app" class="app-shell"></div>
+
+    <!-- Quiet Editorial Colophon Footer -->
+    <footer class="colophon-footer">
+      <div class="colophon-inner">
+        <div>
+          Software Engineering Interview Preparation Monograph · Volume I of IV: Foundations &amp; Languages
+        </div>
+        <div id="footer-sync-meta">
+          Pure HTML5 · CSS3 · Vanilla ES6 JS · Emerald Obsidian Edition
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/app.js"></script>
+  </body>
+</html>

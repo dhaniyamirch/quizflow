@@ -1,0 +1,6 @@
+{
+  "name": "SE Interview Handbook Interactive Platform",
+  "description": "Interactive Software Engineering Interview Preparation Handbook (Vol 1: Foundations & Languages) with modular JSON chapters, formula & memory diagrams, MCQs, multi-select, and fill-in-the-blank assessments.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
